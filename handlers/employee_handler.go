@@ -1,0 +1,134 @@
+package handlers
+
+import (
+	"errors"
+	"net/http"
+	"strconv"
+
+	"employee-ticket-api/models"
+	"employee-ticket-api/services"
+
+	"github.com/gin-gonic/gin"
+)
+
+type EmployeeHandler struct {
+	service *services.EmployeeService
+}
+
+func NewEmployeeHandler(service *services.EmployeeService) *EmployeeHandler {
+	return &EmployeeHandler{
+		service: service,
+	}
+}
+
+// POST /employees
+func (h *EmployeeHandler) CreateEmployee(c *gin.Context) {
+	var employee models.Employee
+
+	if err := c.ShouldBindJSON(&employee); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid request body",
+		})
+		return
+	}
+
+	createdEmployee := h.service.Create(employee)
+
+	c.JSON(http.StatusCreated, createdEmployee)
+}
+
+// GET /employees
+func (h *EmployeeHandler) GetEmployees(c *gin.Context) {
+	employees := h.service.GetAll()
+
+	c.JSON(http.StatusOK, employees)
+}
+
+// GET /employees/:id
+func (h *EmployeeHandler) GetEmployeeByID(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid employee ID",
+		})
+		return
+	}
+
+	employee, err := h.service.GetByID(id)
+
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, employee)
+}
+
+// PUT /employees/:id
+func (h *EmployeeHandler) UpdateEmployee(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid employee ID",
+		})
+		return
+	}
+
+	var employee models.Employee
+
+	if err := c.ShouldBindJSON(&employee); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid request body",
+		})
+		return
+	}
+
+	err = h.service.Update(id, employee)
+
+	if err != nil {
+		if errors.Is(err, services.ErrEmployeeNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{
+				"error": err.Error(),
+			})
+			return
+		}
+
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	employee.EmployeeID = id
+
+	c.JSON(http.StatusOK, employee)
+}
+
+// DELETE /employees/:id
+func (h *EmployeeHandler) DeleteEmployee(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid employee ID",
+		})
+		return
+	}
+
+	err = h.service.Delete(id)
+
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "employee deleted successfully",
+	})
+}
