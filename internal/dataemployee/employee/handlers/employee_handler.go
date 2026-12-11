@@ -2,6 +2,7 @@ package employeehandlers
 
 import (
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -23,6 +24,7 @@ func NewEmployeeHandler(service *employeeservices.EmployeeService) *EmployeeHand
 
 // POST /employees
 func (h *EmployeeHandler) CreateEmployee(c *gin.Context) {
+	slog.Info("[EMPLOYEE HANDLER] Create request received")
 	var employee models.Employee
 
 	if err := c.ShouldBindJSON(&employee); err != nil {

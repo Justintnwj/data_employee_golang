@@ -6,6 +6,7 @@ import (
 	config "employee-ticket-api/internal/configs"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -45,7 +46,9 @@ func NewAdapter(cfg config.Config) *AdapterImpl {
 
 func (a *AdapterImpl) CreatePost(payload CreatePostRequest) (CreatePostResponse, error) {
 	url := a.baseURL + a.path
-
+	slog.Info("[JSONPLACEHOLDER ADAPTER] Sending POST request",
+		"url", url,
+	)
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return CreatePostResponse{}, err
@@ -59,6 +62,9 @@ func (a *AdapterImpl) CreatePost(payload CreatePostRequest) (CreatePostResponse,
 	req.Header.Set("Content-Type", "application/json")
 
 	httpRes, err := a.client.Do(req)
+	slog.Info("[JSONPLACEHOLDER ADAPTER] Response received",
+		"status", httpRes.StatusCode,
+	)
 	if err != nil {
 		return CreatePostResponse{}, err
 	}

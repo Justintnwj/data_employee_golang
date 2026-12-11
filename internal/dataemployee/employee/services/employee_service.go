@@ -2,6 +2,7 @@ package employeeservices
 
 import (
 	"errors"
+	"log/slog"
 	"strings"
 
 	"employee-ticket-api/pkg/dataemployee/adapter/jsonplaceholder"
@@ -31,6 +32,9 @@ func NewEmployeeService(store *storage.EmployeeStore,
 }
 
 func (s *EmployeeService) Create(employee models.Employee) (models.Employee, error) {
+	slog.Info("[EMPLOYEE SERVICE] Starting employee creation",
+		"name", employee.Name,
+	)
 	employee.Name = strings.TrimSpace(employee.Name)
 	employee.Position = strings.TrimSpace(employee.Position)
 
@@ -43,6 +47,8 @@ func (s *EmployeeService) Create(employee models.Employee) (models.Employee, err
 	payload.Data.Name = employee.Name
 	payload.Data.Role = employee.Position
 
+	slog.Info("[EMPLOYEE SERVICE] Calling JSONPlaceholder")
+
 	response, err := s.jsonPlaceholderAdapter.CreatePost(payload)
 	if err != nil {
 		return models.Employee{}, err
@@ -51,7 +57,10 @@ func (s *EmployeeService) Create(employee models.Employee) (models.Employee, err
 	employee.TotalTicket = 0
 
 	createdEmployee := s.store.Create(employee)
-
+	slog.Info("[EMPLOYEE SERVICE] Employee created successfully",
+		"employee_id", createdEmployee.EmployeeID,
+		"jsonplaceholder_id", response.ID,
+	)
 	return createdEmployee, nil
 }
 
