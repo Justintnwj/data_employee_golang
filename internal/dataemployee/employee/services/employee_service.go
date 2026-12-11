@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 
+	"employee-ticket-api/pkg/dataemployee/adapter/jsonplaceholder"
 	models "employee-ticket-api/pkg/dataemployee/models/employee"
 	"employee-ticket-api/storage"
 )
@@ -14,23 +15,44 @@ var (
 )
 
 type EmployeeService struct {
-	store       *storage.EmployeeStore
-	ticketStore *storage.TicketStore
+	store                  *storage.EmployeeStore
+	ticketStore            *storage.TicketStore
+	jsonPlaceholderAdapter *jsonplaceholder.AdapterImpl
 }
 
-func NewEmployeeService(store *storage.EmployeeStore, ticketStore *storage.TicketStore) *EmployeeService {
+func NewEmployeeService(store *storage.EmployeeStore,
+	ticketStore *storage.TicketStore,
+	jsonPlaceholderAdapter *jsonplaceholder.AdapterImpl) *EmployeeService {
 	return &EmployeeService{
-		store:       store,
-		ticketStore: ticketStore,
+		store:                  store,
+		ticketStore:            ticketStore,
+		jsonPlaceholderAdapter: jsonPlaceholderAdapter,
 	}
 }
 
-func (s *EmployeeService) Create(employee models.Employee) models.Employee {
+func (s *EmployeeService) Create(employee models.Employee) (models.Employee, error) {
 	employee.Name = strings.TrimSpace(employee.Name)
+	employee.Position = strings.TrimSpace(employee.Position)
 
+	if employee.Name == "" || employee.Age < 0 {
+		return models.Employee{}, ErrInvalidEmployee
+	}
+
+	var payload jsonplaceholder.CreatePostRequest
+
+	payload.Data.Name = employee.Name
+	payload.Data.Role = employee.Position
+
+	response, err := s.jsonPlaceholderAdapter.CreatePost(payload)
+	if err != nil {
+		return models.Employee{}, err
+	}
+	employee.IDJsonPlaceholder = response.ID
 	employee.TotalTicket = 0
 
-	return s.store.Create(employee)
+	createdEmployee := s.store.Create(employee)
+
+	return createdEmployee, nil
 }
 
 func (s *EmployeeService) UpdateTotalTicket(employee *models.Employee) {

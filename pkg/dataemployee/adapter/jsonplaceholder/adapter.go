@@ -14,7 +14,7 @@ import (
 type CreatePostRequest struct {
 	Data struct {
 		Name string `json:"name"`
-		Role int    `json:"role"`
+		Role string `json:"role"`
 	} `json:"data"`
 }
 

@@ -32,7 +32,14 @@ func (h *EmployeeHandler) CreateEmployee(c *gin.Context) {
 		return
 	}
 
-	createdEmployee := h.service.Create(employee)
+	createdEmployee, err := h.service.Create(employee)
+
+	if err != nil {
+		c.JSON(http.StatusBadGateway, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
 
 	c.JSON(http.StatusCreated, createdEmployee)
 }
