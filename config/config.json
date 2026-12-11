@@ -1,14 +1,30 @@
 [
-  {
-    "name": "JSON_ADAPTER_URL",
-    "default_value": "https://jsonplaceholder.typicode.com:443"
-  },
-  {
-    "name":"JSON_ADAPTER_PATH",
-    "default_value":"/posts"
-  },
-  {
-    "name":"JSON_ADAPTER_TIMEOUT",
-    "default_value":"true"
-  }
+    {
+        "name": "JSON_ADAPTER_URL",
+        "default_value": "https://jsonplaceholder.typicode.com:443"
+    },
+    {
+        "name": "JSON_ADAPTER_PATH",
+        "default_value": "/posts"
+    },
+    {
+        "name": "JSON_ADAPTER_TIMEOUT",
+        "default_value": "5000"
+    },
+    {
+        "name": "DUMMY_ADAPTER_URL",
+        "default_value": "https://dummyjson.com:443"
+    },
+    {
+        "name": "DUMMY_ADAPTER_PATH_PRODUCTS",
+        "default_value": "/products/add"
+    },
+    {
+        "name": "DUMMY_ADAPTER_PATH_GET_PRODUCTS",
+        "default_value": "/products/:ticketId"
+    },
+    {
+        "name": "DUMMY_ADAPTER_TIMEOUT",
+        "default_value": "5000"
+    }
 ]
