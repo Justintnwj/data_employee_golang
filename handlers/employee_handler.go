@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"employee-ticket-api/models"
-	"employee-ticket-api/services"
+	"employee-ticket-api/internal/dataemployee/models"
+	"employee-ticket-api/internal/dataemployee/services"
 
 	"github.com/gin-gonic/gin"
 )

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"employee-ticket-api/models"
+	"employee-ticket-api/internal/dataemployee/models"
 	"employee-ticket-api/storage"
 
 	"github.com/google/uuid"

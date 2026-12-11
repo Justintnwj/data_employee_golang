@@ -2,8 +2,8 @@ package main
 
 import (
 	"employee-ticket-api/handlers"
-	"employee-ticket-api/routes"
-	"employee-ticket-api/services"
+	"employee-ticket-api/internal/dataemployee/routes"
+	"employee-ticket-api/internal/dataemployee/services"
 	"employee-ticket-api/storage"
 
 	"github.com/gin-gonic/gin"
