@@ -1,4 +1,4 @@
-package models
+package employeemodels
 
 type Employee struct {
 	EmployeeID  int    `json:"employee_id"`

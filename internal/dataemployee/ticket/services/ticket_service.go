@@ -1,10 +1,11 @@
-package services
+package ticketservices
 
 import (
 	"errors"
 	"strings"
 
-	"employee-ticket-api/pkg/dataemployee/models"
+	employeeservices "employee-ticket-api/internal/dataemployee/employee/services"
+	models "employee-ticket-api/pkg/dataemployee/models/ticket"
 	"employee-ticket-api/storage"
 
 	"github.com/google/uuid"
@@ -17,10 +18,10 @@ var (
 
 type TicketService struct {
 	store           *storage.TicketStore
-	employeeService *EmployeeService
+	employeeService *employeeservices.EmployeeService
 }
 
-func NewTicketService(store *storage.TicketStore, employeeService *EmployeeService) *TicketService {
+func NewTicketService(store *storage.TicketStore, employeeService *employeeservices.EmployeeService) *TicketService {
 	return &TicketService{
 		store:           store,
 		employeeService: employeeService,
@@ -33,7 +34,7 @@ func (s *TicketService) Create(ticket models.Ticket) (models.TicketResponse, err
 	_, err := s.employeeService.GetByID(ticket.EmployeeID)
 
 	if err != nil {
-		return models.TicketResponse{}, ErrEmployeeNotFound
+		return models.TicketResponse{}, employeeservices.ErrEmployeeNotFound
 	}
 
 	ticket.Status = "OPEN"
@@ -55,7 +56,7 @@ func (s *TicketService) GetByID(id string) (models.Ticket, error) {
 	employee, exists := s.store.GetByID(id)
 
 	if !exists {
-		return models.Ticket{}, ErrEmployeeNotFound
+		return models.Ticket{}, employeeservices.ErrEmployeeNotFound
 	}
 
 	return employee, nil

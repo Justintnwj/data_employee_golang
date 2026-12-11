@@ -1,10 +1,10 @@
-package services
+package employeeservices
 
 import (
 	"errors"
 	"strings"
 
-	"employee-ticket-api/pkg/dataemployee/models"
+	models "employee-ticket-api/pkg/dataemployee/models/employee"
 	"employee-ticket-api/storage"
 )
 

@@ -1,21 +1,21 @@
-package handlers
+package employeehandlers
 
 import (
 	"errors"
 	"net/http"
 	"strconv"
 
-	"employee-ticket-api/internal/dataemployee/services"
-	"employee-ticket-api/pkg/dataemployee/models"
+	employeeservices "employee-ticket-api/internal/dataemployee/employee/services"
+	models "employee-ticket-api/pkg/dataemployee/models/employee"
 
 	"github.com/gin-gonic/gin"
 )
 
 type EmployeeHandler struct {
-	service *services.EmployeeService
+	service *employeeservices.EmployeeService
 }
 
-func NewEmployeeHandler(service *services.EmployeeService) *EmployeeHandler {
+func NewEmployeeHandler(service *employeeservices.EmployeeService) *EmployeeHandler {
 	return &EmployeeHandler{
 		service: service,
 	}
@@ -90,7 +90,7 @@ func (h *EmployeeHandler) UpdateEmployee(c *gin.Context) {
 	err = h.service.Update(id, employee)
 
 	if err != nil {
-		if errors.Is(err, services.ErrEmployeeNotFound) {
+		if errors.Is(err, employeeservices.ErrEmployeeNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{
 				"error": err.Error(),
 			})

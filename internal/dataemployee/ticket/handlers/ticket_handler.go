@@ -1,20 +1,20 @@
-package handlers
+package tickethandlers
 
 import (
 	"errors"
 	"net/http"
 
-	"employee-ticket-api/internal/dataemployee/services"
-	"employee-ticket-api/pkg/dataemployee/models"
+	ticketservices "employee-ticket-api/internal/dataemployee/ticket/services"
+	models "employee-ticket-api/pkg/dataemployee/models/ticket"
 
 	"github.com/gin-gonic/gin"
 )
 
 type TicketHandler struct {
-	service *services.TicketService
+	service *ticketservices.TicketService
 }
 
-func NewTicketHandler(service *services.TicketService) *TicketHandler {
+func NewTicketHandler(service *ticketservices.TicketService) *TicketHandler {
 	return &TicketHandler{
 		service: service,
 	}
@@ -85,7 +85,7 @@ func (h *TicketHandler) StartTicket(c *gin.Context) {
 	updatedTicket, err := h.service.StartTicket(id)
 
 	if err != nil {
-		if errors.Is(err, services.ErrTicketNotFound) {
+		if errors.Is(err, ticketservices.ErrTicketNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{
 				"error": err.Error(),
 			})
@@ -115,7 +115,7 @@ func (h *TicketHandler) FixingTicket(c *gin.Context) {
 	updatedTicket, err := h.service.FixingTicket(id)
 
 	if err != nil {
-		if errors.Is(err, services.ErrTicketNotFound) {
+		if errors.Is(err, ticketservices.ErrTicketNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{
 				"error": err.Error(),
 			})
@@ -147,7 +147,7 @@ func (h *TicketHandler) TestTicket(c *gin.Context) {
 	updatedTicket, err := h.service.TestTicket(id, req.Job)
 
 	if err != nil {
-		if errors.Is(err, services.ErrTicketNotFound) {
+		if errors.Is(err, ticketservices.ErrTicketNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{
 				"error": err.Error(),
 			})
@@ -177,7 +177,7 @@ func (h *TicketHandler) CompletedTicket(c *gin.Context) {
 	updatedTicket, err := h.service.CompletedTicket(id)
 
 	if err != nil {
-		if errors.Is(err, services.ErrTicketNotFound) {
+		if errors.Is(err, ticketservices.ErrTicketNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{
 				"error": err.Error(),
 			})
