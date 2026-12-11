@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	"employee-ticket-api/internal/dataemployee/models"
 	"employee-ticket-api/internal/dataemployee/services"
+	"employee-ticket-api/pkg/dataemployee/models"
 
 	"github.com/gin-gonic/gin"
 )
@@ -191,4 +191,16 @@ func (h *TicketHandler) CompletedTicket(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, updatedTicket)
+}
+
+func TicketRoutes(r *gin.Engine, handler *TicketHandler) {
+	tickets := r.Group("/ticket")
+
+	tickets.POST("", handler.CreatedTicket)
+	tickets.GET("", handler.GetAllTicket)
+	tickets.GET("/:id", handler.GetByID)
+	tickets.PUT("/start/:id", handler.StartTicket)
+	tickets.PUT("/fixing/:id", handler.FixingTicket)
+	tickets.PUT("/test/:id", handler.TestTicket)
+	tickets.PUT("/completed/:id", handler.CompletedTicket)
 }

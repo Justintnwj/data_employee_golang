@@ -3,7 +3,7 @@ package storage
 import (
 	"sync"
 
-	"employee-ticket-api/internal/dataemployee/models"
+	"employee-ticket-api/pkg/dataemployee/models"
 )
 
 type TicketStore struct {

@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"employee-ticket-api/internal/dataemployee/models"
 	"employee-ticket-api/internal/dataemployee/services"
+	"employee-ticket-api/pkg/dataemployee/models"
 
 	"github.com/gin-gonic/gin"
 )
@@ -131,4 +131,14 @@ func (h *EmployeeHandler) DeleteEmployee(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"message": "employee deleted successfully",
 	})
+}
+
+func EmployeeRoutes(r *gin.Engine, handler *EmployeeHandler) {
+	employees := r.Group("/employees")
+
+	employees.POST("", handler.CreateEmployee)
+	employees.GET("", handler.GetEmployees)
+	employees.GET("/:id", handler.GetEmployeeByID)
+	employees.PUT("/:id", handler.UpdateEmployee)
+	employees.DELETE("/:id", handler.DeleteEmployee)
 }

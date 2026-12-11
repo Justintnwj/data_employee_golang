@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"employee-ticket-api/internal/dataemployee/models"
+	"employee-ticket-api/pkg/dataemployee/models"
 	"employee-ticket-api/storage"
 )
 

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sync"
 
-	"employee-ticket-api/internal/dataemployee/models"
+	"employee-ticket-api/pkg/dataemployee/models"
 )
 
 var ErrEmployeeExists = errors.New("employee ID already exists")

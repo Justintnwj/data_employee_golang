@@ -1,8 +1,7 @@
 package main
 
 import (
-	"employee-ticket-api/handlers"
-	"employee-ticket-api/internal/dataemployee/routes"
+	"employee-ticket-api/internal/dataemployee/handlers"
 	"employee-ticket-api/internal/dataemployee/services"
 	"employee-ticket-api/storage"
 
@@ -24,8 +23,8 @@ func main() {
 	r := gin.Default()
 
 	// Register Routes
-	routes.EmployeeRoutes(r, employeeHandler)
-	routes.TicketRoutes(r, ticketHandler)
+	handlers.EmployeeRoutes(r, employeeHandler)
+	handlers.TicketRoutes(r, ticketHandler)
 	// Run Server
 	r.Run(":8080")
 }
