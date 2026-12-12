@@ -7,8 +7,8 @@ import (
 	ticketservices "employee-ticket-api/internal/dataemployee/ticket/services"
 
 	config "employee-ticket-api/internal/configs"
+	dummyjsonadapter "employee-ticket-api/pkg/dataemployee/adapter/dummyjson"
 	jsonplaceholderadapter "employee-ticket-api/pkg/dataemployee/adapter/jsonplaceholder"
-
 	"employee-ticket-api/storage"
 
 	"github.com/gin-gonic/gin"
@@ -23,7 +23,7 @@ func main() {
 
 	// Initialize Adapter
 	jsonAdapter := jsonplaceholderadapter.NewAdapter(cfg)
-
+	dummyJsonAdapter := dummyjsonadapter.NewAdapter(cfg)
 	// Initialize Storage
 	employeeStore := storage.NewEmployeeStore()
 	ticketStore := storage.NewTicketStore()
@@ -38,6 +38,7 @@ func main() {
 	ticketService := ticketservices.NewTicketService(
 		ticketStore,
 		employeeService,
+		dummyJsonAdapter,
 	)
 
 	// Initialize Handler
