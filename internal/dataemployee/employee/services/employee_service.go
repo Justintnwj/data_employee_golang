@@ -2,12 +2,13 @@ package employeeservices
 
 import (
 	"errors"
-	"log/slog"
 	"strings"
 
 	"employee-ticket-api/pkg/dataemployee/adapter/jsonplaceholder"
 	models "employee-ticket-api/pkg/dataemployee/models/employee"
 	"employee-ticket-api/storage"
+
+	"github.com/rs/zerolog/log"
 )
 
 var (
@@ -32,9 +33,10 @@ func NewEmployeeService(store *storage.EmployeeStore,
 }
 
 func (s *EmployeeService) Create(employee models.Employee) (models.Employee, error) {
-	slog.Info("[EMPLOYEE SERVICE] Starting employee creation",
-		"name", employee.Name,
-	)
+
+	log.Debug().
+		Str("name", employee.Name).
+		Msg("[EMPLOYEE SERVICE] Calling JSONPlaceholder")
 	employee.Name = strings.TrimSpace(employee.Name)
 	employee.Position = strings.TrimSpace(employee.Position)
 
@@ -47,8 +49,8 @@ func (s *EmployeeService) Create(employee models.Employee) (models.Employee, err
 	payload.Data.Name = employee.Name
 	payload.Data.Role = employee.Position
 
-	slog.Info("[EMPLOYEE SERVICE] Calling JSONPlaceholder")
-
+	log.Debug().
+		Msg("[EMPLOYEE SERVICE] Calling JSONPlaceholder")
 	response, err := s.jsonPlaceholderAdapter.CreatePost(payload)
 	if err != nil {
 		return models.Employee{}, err
@@ -57,10 +59,11 @@ func (s *EmployeeService) Create(employee models.Employee) (models.Employee, err
 	employee.TotalTicket = 0
 
 	createdEmployee := s.store.Create(employee)
-	slog.Info("[EMPLOYEE SERVICE] Employee created successfully",
-		"employee_id", createdEmployee.EmployeeID,
-		"jsonplaceholder_id", response.ID,
-	)
+
+	log.Debug().
+		Int("employee_id", createdEmployee.EmployeeID).
+		Int("jsonplaceholder_id", response.ID).
+		Msg("[EMPLOYEE SERVICE] Employee created successfully")
 	return createdEmployee, nil
 }
 

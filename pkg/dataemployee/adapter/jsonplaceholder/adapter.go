@@ -6,10 +6,11 @@ import (
 	config "employee-ticket-api/internal/configs"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
+
+	"github.com/rs/zerolog/log"
 )
 
 type CreatePostRequest struct {
@@ -46,9 +47,7 @@ func NewAdapter(cfg config.Config) *AdapterImpl {
 
 func (a *AdapterImpl) CreatePost(payload CreatePostRequest) (CreatePostResponse, error) {
 	url := a.baseURL + a.path
-	slog.Info("[JSONPLACEHOLDER ADAPTER] Sending POST request",
-		"url", url,
-	)
+	log.Debug().Str("url", url).Msg("[JSONPLACEHOLDER ADAPTER] Sending POST request")
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return CreatePostResponse{}, err
@@ -62,9 +61,7 @@ func (a *AdapterImpl) CreatePost(payload CreatePostRequest) (CreatePostResponse,
 	req.Header.Set("Content-Type", "application/json")
 
 	httpRes, err := a.client.Do(req)
-	slog.Info("[JSONPLACEHOLDER ADAPTER] Response received",
-		"status", httpRes.StatusCode,
-	)
+	log.Debug().Int("status", httpRes.StatusCode).Msg("[JSONPLACEHOLDER ADAPTER] Response received")
 	if err != nil {
 		return CreatePostResponse{}, err
 	}

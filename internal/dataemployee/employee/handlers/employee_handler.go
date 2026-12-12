@@ -2,7 +2,6 @@ package employeehandlers
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -10,6 +9,7 @@ import (
 	models "employee-ticket-api/pkg/dataemployee/models/employee"
 
 	"github.com/gin-gonic/gin"
+	"github.com/rs/zerolog/log"
 )
 
 type EmployeeHandler struct {
@@ -24,7 +24,8 @@ func NewEmployeeHandler(service *employeeservices.EmployeeService) *EmployeeHand
 
 // POST /employees
 func (h *EmployeeHandler) CreateEmployee(c *gin.Context) {
-	slog.Info("[EMPLOYEE HANDLER] Create request received")
+	log.Debug().
+		Msg("[EMPLOYEE HANDLER] Create request received")
 	var employee models.Employee
 
 	if err := c.ShouldBindJSON(&employee); err != nil {
