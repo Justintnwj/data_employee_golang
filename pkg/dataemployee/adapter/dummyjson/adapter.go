@@ -9,6 +9,8 @@ import (
 	"time"
 
 	config "employee-ticket-api/internal/configs"
+
+	"github.com/rs/zerolog/log"
 )
 
 type CreatePostProductRequest struct {
@@ -58,26 +60,39 @@ func NewAdapter(cfg config.Config) *AdapterImpl {
 
 func (a *AdapterImpl) CreatePost(payload CreatePostProductRequest) (CreatePostProductResponse, error) {
 	url := a.baseURL + a.createProductPath
-
+	log.Debug().Str("url", url).Msg("[DummyJsonAdapter] Sending POST request")
 	body, err := json.Marshal(payload)
 	if err != nil {
+		log.Error().
+			Err(err).
+			Msg("[DummyJsonAdapter] Failed to marshal payload")
 		return CreatePostProductResponse{}, err
 	}
 
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewBuffer(body))
 	if err != nil {
+		log.Error().
+			Err(err).
+			Msg("[DummyJsonAdapter] Failed to create request")
 		return CreatePostProductResponse{}, err
 	}
 
 	req.Header.Set("Content-Type", "application/json")
 
 	httpRes, err := a.client.Do(req)
+	log.Debug().Int("status", httpRes.StatusCode).Msg("[DummyJsonAdapter] Response received")
 	if err != nil {
+		log.Error().
+			Err(err).
+			Msg("[DummyJsonAdapter] Failed to send request")
 		return CreatePostProductResponse{}, err
 	}
 	defer httpRes.Body.Close()
 
 	if httpRes.StatusCode != http.StatusCreated {
+		log.Error().
+			Err(fmt.Errorf("unexpected status code: %d", httpRes.StatusCode)).
+			Msg("[DummyJsonAdapter] Unexpected status code")
 		return CreatePostProductResponse{}, fmt.Errorf(
 			"unexpected status code: %d", httpRes.StatusCode,
 		)
@@ -88,6 +103,9 @@ func (a *AdapterImpl) CreatePost(payload CreatePostProductRequest) (CreatePostPr
 	decoder := json.NewDecoder(httpRes.Body)
 
 	if err := decoder.Decode(&response); err != nil {
+		log.Error().
+			Err(err).
+			Msg("[DummyJsonAdapter] Failed to decode response")
 		return CreatePostProductResponse{}, err
 	}
 
@@ -96,19 +114,29 @@ func (a *AdapterImpl) CreatePost(payload CreatePostProductRequest) (CreatePostPr
 
 func (a *AdapterImpl) GetProduct(id int) (GetProductResponse, error) {
 	url := fmt.Sprintf("%s%s/%d", a.baseURL, a.getProductPath, id)
-
+	log.Debug().Str("url", url).Msg("[DummyJsonAdapter] Sending GET request")
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
+		log.Error().
+			Err(err).
+			Msg("[DummyJsonAdapter] Failed to create request")
 		return GetProductResponse{}, err
 	}
 
 	httpRes, err := a.client.Do(req)
+	log.Debug().Int("status", httpRes.StatusCode).Msg("[DummyJsonAdapter] Response received")
 	if err != nil {
+		log.Error().
+			Err(err).
+			Msg("[DummyJsonAdapter] Failed to send request")
 		return GetProductResponse{}, err
 	}
 	defer httpRes.Body.Close()
 
 	if httpRes.StatusCode != http.StatusOK {
+		log.Error().
+			Err(fmt.Errorf("unexpected status code: %d", httpRes.StatusCode)).
+			Msg("[DummyJsonAdapter] Unexpected status code")
 		return GetProductResponse{}, fmt.Errorf(
 			"unexpected status code: %d", httpRes.StatusCode,
 		)
@@ -118,6 +146,9 @@ func (a *AdapterImpl) GetProduct(id int) (GetProductResponse, error) {
 
 	decoder := json.NewDecoder(httpRes.Body)
 	if err := decoder.Decode(&response); err != nil {
+		log.Error().
+			Err(err).
+			Msg("[DummyJsonAdapter] Failed to decode response")
 		return GetProductResponse{}, err
 	}
 

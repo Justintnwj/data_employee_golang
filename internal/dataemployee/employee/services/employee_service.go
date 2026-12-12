@@ -41,6 +41,10 @@ func (s *EmployeeService) Create(employee models.Employee) (models.Employee, err
 	employee.Position = strings.TrimSpace(employee.Position)
 
 	if employee.Name == "" || employee.Age < 0 {
+		log.Debug().
+			Str("name", employee.Name).
+			Int("age", employee.Age).
+			Msg("[EMPLOYEE SERVICE] Name is empty or age is negative, returning error")
 		return models.Employee{}, ErrInvalidEmployee
 	}
 
@@ -49,8 +53,6 @@ func (s *EmployeeService) Create(employee models.Employee) (models.Employee, err
 	payload.Data.Name = employee.Name
 	payload.Data.Role = employee.Position
 
-	log.Debug().
-		Msg("[EMPLOYEE SERVICE] Calling JSONPlaceholder")
 	response, err := s.jsonPlaceholderAdapter.CreatePost(payload)
 	if err != nil {
 		log.Error().

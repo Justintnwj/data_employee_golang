@@ -50,11 +50,17 @@ func (a *AdapterImpl) CreatePost(payload CreatePostRequest) (CreatePostResponse,
 	log.Debug().Str("url", url).Msg("[JSONPLACEHOLDER ADAPTER] Sending POST request")
 	body, err := json.Marshal(payload)
 	if err != nil {
+		log.Error().
+			Err(err).
+			Msg("[JSONPLACEHOLDER ADAPTER] Failed to marshal payload")
 		return CreatePostResponse{}, err
 	}
 
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewBuffer(body))
 	if err != nil {
+		log.Error().
+			Err(err).
+			Msg("[JSONPLACEHOLDER ADAPTER] Failed to create request")
 		return CreatePostResponse{}, err
 	}
 
@@ -63,11 +69,17 @@ func (a *AdapterImpl) CreatePost(payload CreatePostRequest) (CreatePostResponse,
 	httpRes, err := a.client.Do(req)
 	log.Debug().Int("status", httpRes.StatusCode).Msg("[JSONPLACEHOLDER ADAPTER] Response received")
 	if err != nil {
+		log.Error().
+			Err(err).
+			Msg("[JSONPLACEHOLDER ADAPTER] Failed to send request")
 		return CreatePostResponse{}, err
 	}
 	defer httpRes.Body.Close()
 
 	if httpRes.StatusCode != http.StatusCreated {
+		log.Error().
+			Err(fmt.Errorf("unexpected status code: %d", httpRes.StatusCode)).
+			Msg("[JSONPLACEHOLDER ADAPTER] Unexpected status code")
 		return CreatePostResponse{}, fmt.Errorf(
 			"unexpected status code: %d", httpRes.StatusCode,
 		)
@@ -78,6 +90,9 @@ func (a *AdapterImpl) CreatePost(payload CreatePostRequest) (CreatePostResponse,
 	decoder := json.NewDecoder(httpRes.Body)
 
 	if err := decoder.Decode(&response); err != nil {
+		log.Error().
+			Err(err).
+			Msg("[JSONPLACEHOLDER ADAPTER] Failed to decode response")
 		return CreatePostResponse{}, err
 	}
 

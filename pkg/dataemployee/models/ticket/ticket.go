@@ -5,9 +5,10 @@ type TicketFixing struct {
 }
 
 type TicketResponse struct {
-	TicketID string `json:"ticket_id"`
-	Problem  string `json:"problem"`
-	Status   string `json:"status"`
+	TicketID               string `json:"ticket_id"`
+	Problem                string `json:"problem"`
+	Status                 string `json:"status"`
+	IDDummyJsonPlaceholder int    `json:"id_dummy_json_placeholder"`
 }
 
 type Ticket struct {
