@@ -53,6 +53,8 @@ func (s *EmployeeService) Create(employee models.Employee) (models.Employee, err
 		Msg("[EMPLOYEE SERVICE] Calling JSONPlaceholder")
 	response, err := s.jsonPlaceholderAdapter.CreatePost(payload)
 	if err != nil {
+		log.Error().
+			Err(err)
 		return models.Employee{}, err
 	}
 	employee.IDJsonPlaceholder = response.ID
