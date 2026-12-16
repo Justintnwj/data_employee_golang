@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	config "employee-ticket-api/internal/configs"
@@ -113,7 +114,8 @@ func (a *AdapterImpl) CreatePost(payload CreatePostProductRequest) (CreatePostPr
 }
 
 func (a *AdapterImpl) GetProduct(id int) (GetProductResponse, error) {
-	url := fmt.Sprintf("%s%s/%d", a.baseURL, a.getProductPath, id)
+	path := strings.Replace(a.getProductPath, ":ticketId", strconv.Itoa(id), 1)
+	url := fmt.Sprintf("%s%s", a.baseURL, path)
 	log.Debug().Str("url", url).Msg("[DummyJsonAdapter] Sending GET request")
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
