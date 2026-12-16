@@ -158,6 +158,15 @@ func (s *TicketService) TestTicket(id string, job string) (models.Ticket, error)
 			Msg("[TICKET SERVICE] Ticket not found")
 		return models.Ticket{}, ErrTicketNotFound
 	}
+	log.Debug().
+		Msg("[TICKET SERVICE] Calling Get DummyJsonAdapter")
+
+	response, err := s.dummyJsonAdapter.GetProduct(ticket.EmployeeID)
+	if err != nil {
+		return models.Ticket{}, err
+	}
+	log.Debug().
+		Msgf("[TICKET SERVICE] Response Get Product\n\nresponse :\n\n%+v", response)
 
 	if ticket.Status != "READY TO TEST" {
 		log.Error().
